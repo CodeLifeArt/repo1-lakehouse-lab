@@ -4,7 +4,8 @@
   "features": {
     "ghcr.io/devcontainers/features/java:1": {
       "version": "17"
-    }
+    },
+    "ghcr.io/devcontainers/features/git-lfs:1": {}
   },
   "forwardPorts": [4040],
   "portsAttributes": {
@@ -13,5 +14,5 @@
       "onAutoForward": "notify"
     }
   },
-  "postCreateCommand": "pip install --upgrade pip && pip install pyspark && curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh"
+  "postCreateCommand": "git lfs install && python3 -m pip install --upgrade pip && python3 -m pip install pyspark && curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh"
 }
