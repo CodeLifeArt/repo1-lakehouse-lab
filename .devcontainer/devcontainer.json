@@ -1,0 +1,17 @@
+{
+  "name": "Repo 1 - PySpark & Databricks Lab",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17"
+    }
+  },
+  "forwardPorts": [4040],
+  "portsAttributes": {
+    "4040": {
+      "label": "Spark UI",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "pip install --upgrade pip && pip install pyspark && curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh"
+}
