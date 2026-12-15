@@ -1,0 +1,48 @@
+name: Daily Promote develop to release_itg
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # Runs daily at 18:00 UTC (11:30 PM IST)
+  workflow_dispatch:       # Allows manual run from the GitHub Actions tab
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  promote-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create or update PR from develop to release_itg
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Verify release_itg exists on origin
+          if ! git ls-remote --exit-code --heads origin release_itg >/dev/null 2>&1; then
+            echo "Branch origin/release_itg does not exist yet. Push it first."
+            exit 1
+          fi
+
+          # Check if develop has commits ahead of release_itg
+          COMMIT_COUNT="$(git rev-list --count origin/release_itg..origin/develop)"
+          if [ "$COMMIT_COUNT" -eq 0 ]; then
+            echo "No new commits on develop to promote to release_itg."
+            exit 0
+          fi
+
+          # Reuse an open PR if one already exists; otherwise create one
+          EXISTING_PR="$(gh pr list --base release_itg --head develop --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Open PR #$EXISTING_PR from develop to release_itg already exists and will reflect new commits on develop."
+          else
+            gh pr create \
+              --base release_itg \
+              --head develop \
+              --title "chore(release): promote develop to release_itg" \
+              --body "Automated daily promotion PR from \`develop\` to \`release_itg\` (${COMMIT_COUNT} commit(s) ahead)."
+          fi
