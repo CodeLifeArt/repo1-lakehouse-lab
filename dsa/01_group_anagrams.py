@@ -21,3 +21,5 @@ if __name__ == "__main__":
     assert group_anagrams([""]) == [[""]]
     assert group_anagrams(["a"]) == [["a"]]
     print("All Group Anagrams tests passed.")
+
+#Automation Test
